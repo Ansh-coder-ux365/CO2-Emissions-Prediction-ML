@@ -19,6 +19,20 @@ def client(monkeypatch):
     test_logger = logging.getLogger("isolated_api_test")
     monkeypatch.setattr(api_module, "logger", test_logger)
 
+    # Prevent API tests from writing to the real monitoring CSV
+    monkeypatch.setattr(
+        api_module,
+        "record_prediction",
+        lambda *args, **kwargs: None
+    )
+
+    # Prevent API tests from reading real monitoring data
+    monkeypatch.setattr(
+        api_module,
+        "get_monitoring_report",
+        lambda: {"total_predictions": 0}
+    )
+
     return TestClient(api_module.app)
 
 
